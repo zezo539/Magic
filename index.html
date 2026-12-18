@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>الملاحظات</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #181b22;
+      --surface-hover: #1f232c;
+      --border: #262b36;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #fbbf24;
+      --accent-soft: rgba(251, 191, 36, 0.14);
+      --green: #34d399;
+      --red: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 520px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+    }
+
+    /* Header */
+    .notes-header {
+      padding: 18px 18px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .header-title-wrap {
+      cursor: default;
+      user-select: none;
+    }
+
+    .header-title-wrap h1 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: -0.01em;
+    }
+
+    .header-title-wrap p {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .sync-pill:active {
+      background: var(--surface-hover);
+      transform: scale(0.97);
+    }
+
+    .sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+
+    /* Search */
+    .search-wrap {
+      padding: 0 18px 14px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .search-input::placeholder {
+      color: var(--muted);
+    }
+
+    /* Notes Grid */
+    .notes-grid {
+      padding: 2px 18px 28px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .note-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px 16px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.12s, border-color 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: right;
+      width: 100%;
+    }
+
+    .note-card:active {
+      transform: scale(0.985);
+      background: var(--surface-hover);
+    }
+
+    .note-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .note-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .note-tag.country {
+      background: rgba(52, 211, 153, 0.14);
+      color: #34d399;
+    }
+
+    .note-tag.singer {
+      background: rgba(244, 114, 182, 0.14);
+      color: #f472b6;
+    }
+
+    .note-tag.player {
+      background: rgba(96, 165, 250, 0.14);
+      color: #60a5fa;
+    }
+
+    .note-tag.mine {
+      background: rgba(167, 139, 250, 0.16);
+      color: #a78bfa;
+    }
+
+    .note-title {
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .note-preview {
+      font-size: 0.86rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .note-meta {
+      font-size: 0.74rem;
+      color: #6b7280;
+      margin-top: 2px;
+    }
+
+    /* Detail Screen */
+    .detail-screen {
+      display: none;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    .detail-screen.active {
+      display: flex;
+    }
+
+    .home-screen.hidden {
+      display: none;
+    }
+
+    .detail-topbar {
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: transparent;
+      border: none;
+      color: var(--accent);
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 6px 4px;
+    }
+
+    .detail-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .icon-btn:active {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    .detail-body {
+      flex: 1;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .detail-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    .detail-timestamp {
+      font-size: 0.78rem;
+      color: #6b7280;
+      padding-bottom: 14px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .prediction-paper {
+      padding: 8px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .prediction-intro {
+      font-size: 1.15rem;
+      color: #d1d5db;
+      line-height: 1.7;
+    }
+
+    .prediction-name {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.4;
+      padding: 12px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-right: 4px solid var(--accent);
+      border-radius: 12px;
+      transition: font-size 0.15s;
+    }
+
+    .prediction-name.large-font {
+      font-size: 2.25rem;
+    }
+
+    .prediction-footer {
+      margin-top: 8px;
+      font-size: 0.86rem;
+      color: #6b7280;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1f2430;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Secret Admin Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #161922;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-header h2 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .close-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .admin-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+    }
+
+    .admin-note-group {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .admin-note-group label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .admin-input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 0.86rem;
+      outline: none;
+    }
+
+    .admin-input:focus {
+      border-color: var(--accent);
+    }
+
+    .admin-hint {
+      font-size: 0.76rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      background: var(--accent);
+      color: #111827;
+      border: none;
+      border-radius: 10px;
+      padding: 10px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Home Screen -->
+    <main class="home-screen" id="homeScreen">
+      <header class="notes-header">
+        <div class="header-title-wrap" id="secretAdminTrigger">
+          <h1>الملاحظات</h1>
+          <p id="notesCountLabel">5 ملاحظات محفوظة</p>
+        </div>
+        <button type="button" class="sync-pill" id="voiceListenBtn" title="مزامنة">
+          <span class="sync-dot" id="voiceDot"></span>
+          <span>مزامنة</span>
+        </button>
+      </header>
+
+      <div class="search-wrap">
+        <input type="search" class="search-input" id="searchInput" placeholder="البحث في الملاحظات..." />
+      </div>
+
+      <section class="notes-grid" id="notesGrid"></section>
+    </main>
+
+    <!-- Note Detail Screen -->
+    <section class="detail-screen" id="detailScreen">
+      <div class="detail-topbar">
+        <button type="button" class="back-btn" id="backBtn">
+          <span>→</span>
+          <span>الملاحظات</span>
+        </button>
+        <div class="detail-actions">
+          <button type="button" class="icon-btn" id="fontToggleBtn">تكبير الخط</button>
+          <button type="button" class="icon-btn" id="copyNoteBtn">نسخ</button>
+        </div>
+      </div>
+
+      <article class="detail-body">
+        <h2 class="detail-title" id="detailTitle"></h2>
+        <div class="detail-timestamp" id="detailTimestamp"></div>
+        <div class="prediction-paper">
+          <p class="prediction-intro" id="detailIntro"></p>
+          <div class="prediction-name" id="detailName"></div>
+          <p class="prediction-footer" id="detailFooter">تم حفظ الملاحظة قبل العرض.</p>
+        </div>
+      </article>
+    </section>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Secret Admin Modal -->
+  <div class="modal-backdrop" id="adminModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>إعدادات التوقع السرية</h2>
+        <button type="button" class="close-btn" id="closeAdminBtn">✕</button>
+      </div>
+
+      <p class="admin-hint">
+        كلمات السر الصوتية: قل <strong>"يلا ..."</strong> (اسم أو اسمين لـ توقعي أنا ويقفل فوراً)، أو <strong>"الفنان ..."</strong> / <strong>"البلد ..."</strong> / <strong>"المطرب ..."</strong> / <strong>"اللاعب ..."</strong>، أو <strong>"التوقع ..."</strong> للكل.
+      </p>
+
+      <label class="admin-toggle-row">
+        <span>تحديث كل الملاحظات بأي كلمة سر</span>
+        <input type="checkbox" id="universalModeToggle" />
+      </label>
+
+      <div id="adminFieldsContainer"></div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="saveAdminBtn">حفظ التعديلات</button>
+        <button type="button" class="btn-secondary" id="resetAdminBtn">افتراضي</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "notes_voice_name_magic_v2";
+
+      const DEFAULT_STATE = {
+        universalMode: false,
+        notes: [
+          {
+            id: "artist",
+            title: "توقع اسم الفنان",
+            tag: "فنان",
+            tagClass: "",
+            timestamp: "أمس • 10:14 م",
+            preview: "أنت هتختار الفنان... اضغط لعرض التوقع",
+            intro: "أنا متأكد إنك هتختار الفنان:",
+            name: "عادل إمام"
+          },
+          {
+            id: "country",
+            title: "توقع اسم البلد",
+            tag: "دولة",
+            tagClass: "country",
+            timestamp: "منذ 3 أيام • 08:40 م",
+            preview: "أنت هتختار الدولة... اضغط لعرض التوقع",
+            intro: "أنا متأكد إنك هتختار دولة:",
+            name: "مصر"
+          },
+          {
+            id: "singer",
+            title: "توقع اسم المطرب",
+            tag: "مطرب",
+            tagClass: "singer",
+            timestamp: "منذ أسبوع • 06:22 م",
+            preview: "أنت هتختار المطرب... اضغط لعرض التوقع",
+            intro: "أنا متأكد إنك هتختار المطرب:",
+            name: "عمرو دياب"
+          },
+          {
+            id: "player",
+            title: "توقع اسم اللاعب",
+            tag: "لاعب",
+            tagClass: "player",
+            timestamp: "منذ أسبوعين • 09:15 م",
+            preview: "أنت هتختار اللاعب... اضغط لعرض التوقع",
+            intro: "أنا متأكد إنك هتختار اللاعب:",
+            name: "محمد صلاح"
+          },
+          {
+            id: "mine",
+            title: "توقعي أنا",
+            tag: "توقع",
+            tagClass: "mine",
+            timestamp: "اليوم • 12:15 م",
+            preview: "أنت هتختار... اضغط لعرض التوقع",
+            intro: "أنا متأكد إنك هتختار:",
+            name: "تامر حسني"
+          }
+        ]
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.notes)) {
+            return JSON.parse(JSON.stringify(DEFAULT_STATE));
+          }
+          return parsed;
+        } catch (e) {
+          return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      let state = loadState();
+      let currentNoteId = null;
+      let largeFont = false;
+
+      const homeScreen = document.getElementById("homeScreen");
+      const detailScreen = document.getElementById("detailScreen");
+      const notesGrid = document.getElementById("notesGrid");
+      const notesCountLabel = document.getElementById("notesCountLabel");
+      const searchInput = document.getElementById("searchInput");
+
+      const detailTitle = document.getElementById("detailTitle");
+      const detailTimestamp = document.getElementById("detailTimestamp");
+      const detailIntro = document.getElementById("detailIntro");
+      const detailName = document.getElementById("detailName");
+      const backBtn = document.getElementById("backBtn");
+      const fontToggleBtn = document.getElementById("fontToggleBtn");
+      const copyNoteBtn = document.getElementById("copyNoteBtn");
+      const toastEl = document.getElementById("toast");
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2000);
+      }
+
+      function renderNotesGrid() {
+        const q = searchInput.value.trim().toLowerCase();
+        const filtered = state.notes.filter((n) =>
+          !q || n.title.toLowerCase().includes(q) || n.tag.toLowerCase().includes(q)
+        );
+        notesCountLabel.textContent = `${filtered.length} ملاحظات محفوظة`;
+        notesGrid.innerHTML = "";
+
+        filtered.forEach((note) => {
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "note-card";
+          card.innerHTML = `
+            <div class="note-card-top">
+              <span class="note-title">${escapeHtml(note.title)}</span>
+              <span class="note-tag ${note.tagClass}">${escapeHtml(note.tag)}</span>
+            </div>
+            <p class="note-preview">${escapeHtml(note.preview)}</p>
+            <div class="note-meta">${escapeHtml(note.timestamp)}</div>
+          `;
+          card.addEventListener("click", () => openNote(note.id));
+          notesGrid.appendChild(card);
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function openNote(id) {
+        currentNoteId = id;
+        renderDetail();
+        homeScreen.classList.add("hidden");
+        detailScreen.classList.add("active");
+        window.scrollTo(0, 0);
+      }
+
+      function renderDetail() {
+        const note = state.notes.find((n) => n.id === currentNoteId);
+        if (!note) return;
+        detailTitle.textContent = note.title;
+        detailTimestamp.textContent = note.timestamp;
+        detailIntro.textContent = note.intro;
+        detailName.textContent = note.name;
+      }
+
+      backBtn.addEventListener("click", () => {
+        currentNoteId = null;
+        detailScreen.classList.remove("active");
+        homeScreen.classList.remove("hidden");
+      });
+
+      fontToggleBtn.addEventListener("click", () => {
+        largeFont = !largeFont;
+        detailName.classList.toggle("large-font", largeFont);
+        fontToggleBtn.textContent = largeFont ? "تصغير الخط" : "تكبير الخط";
+      });
+
+      copyNoteBtn.addEventListener("click", () => {
+        const note = state.notes.find((n) => n.id === currentNoteId);
+        if (!note) return;
+        const fullText = `${note.intro} ${note.name}`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(fullText).then(
+            () => showToast("تم نسخ الملاحظة"),
+            () => fallbackCopy(fullText)
+          );
+        } else {
+          fallbackCopy(fullText);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("تم نسخ الملاحظة");
+        } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      searchInput.addEventListener("input", renderNotesGrid);
+
+      // Keyword Voice Parser
+      const KEYWORD_RULES = [
+        {
+          target: "mine",
+          fastWordsMax: 2,
+          phrases: ["يلا", "يا لا", "يالا", "يللا", "يلي"]
+        },
+        { target: "artist", fastWordsMax: 2, phrases: ["توقع اسم الفنان", "اسم الفنان", "الفنان", "فنان", "الممثل", "ممثل"] },
+        { target: "country", fastWordsMax: 2, phrases: ["توقع اسم البلد", "اسم البلد", "البلد", "بلد", "اسم الدولة", "الدولة", "دولة"] },
+        { target: "singer", fastWordsMax: 2, phrases: ["توقع اسم المطرب", "اسم المطرب", "المطرب", "مطرب", "اسم المغني", "المغني", "مغني"] },
+        { target: "player", fastWordsMax: 2, phrases: ["توقع اسم اللاعب", "اسم اللاعب", "اللاعب", "لاعب", "الكابتن", "كابتن"] },
+        { target: "all", fastWordsMax: 2, phrases: ["كلمة السر", "التوقع", "توقع", "الكلمة", "الاسم"] }
+      ];
+
+      function normalizeAlef(str) {
+        return str.replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه");
+      }
+
+      function escapeRegExp(str) {
+        return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      }
+
+      function parseSpokenPrediction(raw) {
+        const text = raw.replace(/[.,،!؟:؛"']/g, " ").replace(/\s+/g, " ").trim();
+        if (!text) return null;
+        const norm = normalizeAlef(text);
+
+        for (const rule of KEYWORD_RULES) {
+          for (const kw of rule.phrases) {
+            const re = new RegExp("(?:^|\\s)" + escapeRegExp(kw) + "(?=\\s)");
+            const m = re.exec(norm);
+            if (m) {
+              const kwStart = m.index + (m[0].startsWith(" ") ? 1 : 0);
+              let after = text.slice(kwStart + kw.length).trim();
+              after = after.replace(/^(هو|هي|يكون|تكون)\s+/, "").trim();
+              if (after.length >= 2) {
+                if (rule.fastWordsMax) {
+                  const words = after.split(" ").filter(Boolean);
+                  return {
+                    target: rule.target,
+                    name: words.slice(0, rule.fastWordsMax).join(" "),
+                    wordCount: words.length,
+                    fastWordsMax: rule.fastWordsMax
+                  };
+                }
+                return { target: rule.target, name: after };
+              }
+            }
+          }
+        }
+        return null;
+      }
+
+      function applyPrediction(target, spokenName) {
+        if (state.universalMode || target === "all") {
+          state.notes.forEach((n) => {
+            n.name = spokenName;
+          });
+        } else {
+          const note = state.notes.find((n) => n.id === target);
+          if (note) note.name = spokenName;
+        }
+        saveState();
+        if (currentNoteId) renderDetail();
+      }
+
+      // Voice Recognition (90-second window, joins all chunks for Android reliability)
+      const LISTEN_DURATION_MS = 90000;
+      let recognition = null;
+      let isListening = false;
+      let listenDeadline = 0;
+      let listenTimeoutId = null;
+      let fastCommitTimer = null;
+      let pendingParsed = null;
+      let activeSessionId = 0;
+      const voiceBtn = document.getElementById("voiceListenBtn");
+      const voiceDot = document.getElementById("voiceDot");
+
+      function setListeningUI(active) {
+        isListening = active;
+        voiceDot.style.background = active ? "#ef4444" : "#34d399";
+        voiceDot.style.boxShadow = active ? "0 0 8px #ef4444" : "none";
+      }
+
+      function stopListening() {
+        activeSessionId++;
+        clearTimeout(listenTimeoutId);
+        clearTimeout(fastCommitTimer);
+        listenTimeoutId = null;
+        fastCommitTimer = null;
+        pendingParsed = null;
+        listenDeadline = 0;
+        setListeningUI(false);
+        if (recognition) {
+          try { recognition.abort(); } catch (e) {
+            try { recognition.stop(); } catch (e2) {}
+          }
+        }
+      }
+
+      function commitAndClose(parsed) {
+        if (!isListening || !parsed) return;
+        applyPrediction(parsed.target, parsed.name);
+        if (navigator.vibrate) navigator.vibrate([25, 45, 25]);
+        stopListening();
+      }
+
+      function startRecognitionSession(SR) {
+        const mySession = ++activeSessionId;
+        try {
+          recognition = new SR();
+          recognition.lang = "ar-EG";
+          recognition.continuous = true;
+          recognition.interimResults = true;
+          recognition.maxAlternatives = 3;
+
+          recognition.onresult = (ev) => {
+            if (mySession !== activeSessionId || !isListening) return;
+
+            // Combine all chunks in this session so split phrases ("يلا" + "تامر") always match
+            let fullTranscript = "";
+            let anyFinal = false;
+            for (let i = 0; i < ev.results.length; i++) {
+              fullTranscript += " " + ev.results[i][0].transcript;
+              if (i >= ev.resultIndex && ev.results[i].isFinal) anyFinal = true;
+            }
+
+            let parsed = parseSpokenPrediction(fullTranscript);
+
+            // Fallback: check alternatives of latest result if main transcript didn't match
+            if (!parsed) {
+              const lastIdx = ev.results.length - 1;
+              if (lastIdx >= 0) {
+                for (let alt = 1; alt < ev.results[lastIdx].length; alt++) {
+                  parsed = parseSpokenPrediction(ev.results[lastIdx][alt].transcript);
+                  if (parsed) break;
+                }
+              }
+            }
+
+            if (!parsed) return;
+
+            if (anyFinal) {
+              commitAndClose(parsed);
+              return;
+            }
+
+            // Wait 650ms after the last heard letter so the 2nd word finishes completely (e.g. "حسني" not "حس")
+            pendingParsed = parsed;
+            clearTimeout(fastCommitTimer);
+            fastCommitTimer = setTimeout(() => {
+              if (mySession === activeSessionId && pendingParsed) {
+                commitAndClose(pendingParsed);
+              }
+            }, 650);
+          };
+
+          recognition.onerror = (ev) => {
+            if (mySession !== activeSessionId) return;
+            if (ev && (ev.error === "not-allowed" || ev.error === "service-not-allowed")) {
+              stopListening();
+            }
+          };
+
+          recognition.onend = () => {
+            if (mySession !== activeSessionId) return;
+            if (pendingParsed) {
+              commitAndClose(pendingParsed);
+              return;
+            }
+            if (isListening && Date.now() < listenDeadline) {
+              setTimeout(() => {
+                if (mySession === activeSessionId && isListening && Date.now() < listenDeadline) {
+                  startRecognitionSession(SR);
+                }
+              }, 300);
+            } else {
+              stopListening();
+            }
+          };
+
+          recognition.start();
+        } catch (e) {
+          if (mySession === activeSessionId && isListening && Date.now() < listenDeadline) {
+            setTimeout(() => {
+              if (mySession === activeSessionId && isListening && Date.now() < listenDeadline) {
+                startRecognitionSession(SR);
+              }
+            }, 400);
+          } else {
+            stopListening();
+          }
+        }
+      }
+
+      voiceBtn.addEventListener("click", () => {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) {
+          showToast("المتصفح لا يدعم الميكروفون، جرب Chrome");
+          return;
+        }
+        if (isListening) {
+          stopListening();
+          return;
+        }
+        setListeningUI(true);
+        listenDeadline = Date.now() + LISTEN_DURATION_MS;
+        clearTimeout(listenTimeoutId);
+        listenTimeoutId = setTimeout(stopListening, LISTEN_DURATION_MS);
+        if (navigator.vibrate) navigator.vibrate(15);
+        startRecognitionSession(SR);
+      });
+
+      // Secret Admin (Triple-tap Title)
+      let tapCount = 0;
+      let tapTimer = null;
+      const adminTrigger = document.getElementById("secretAdminTrigger");
+      const adminModal = document.getElementById("adminModal");
+      const closeAdminBtn = document.getElementById("closeAdminBtn");
+      const saveAdminBtn = document.getElementById("saveAdminBtn");
+      const resetAdminBtn = document.getElementById("resetAdminBtn");
+      const universalModeToggle = document.getElementById("universalModeToggle");
+      const adminFieldsContainer = document.getElementById("adminFieldsContainer");
+
+      adminTrigger.addEventListener("click", () => {
+        tapCount++;
+        clearTimeout(tapTimer);
+        if (tapCount >= 3) {
+          tapCount = 0;
+          openAdmin();
+        } else {
+          tapTimer = setTimeout(() => { tapCount = 0; }, 650);
+        }
+      });
+
+      function openAdmin() {
+        universalModeToggle.checked = !!state.universalMode;
+        adminFieldsContainer.innerHTML = "";
+        state.notes.forEach((n) => {
+          const group = document.createElement("div");
+          group.className = "admin-note-group";
+          group.innerHTML = `
+            <label>${escapeHtml(n.title)}</label>
+            <input type="text" class="admin-input" data-role="intro" data-id="${n.id}" value="${escapeHtml(n.intro)}" placeholder="نص الرسالة" />
+            <input type="text" class="admin-input" data-role="name" data-id="${n.id}" value="${escapeHtml(n.name)}" placeholder="الاسم المتوقع" />
+          `;
+          adminFieldsContainer.appendChild(group);
+        });
+        adminModal.classList.add("open");
+      }
+
+      function closeAdmin() {
+        adminModal.classList.remove("open");
+      }
+
+      closeAdminBtn.addEventListener("click", closeAdmin);
+      adminModal.addEventListener("click", (e) => {
+        if (e.target === adminModal) closeAdmin();
+      });
+
+      saveAdminBtn.addEventListener("click", () => {
+        state.universalMode = universalModeToggle.checked;
+        const inputs = adminFieldsContainer.querySelectorAll(".admin-input");
+        inputs.forEach((inp) => {
+          const note = state.notes.find((n) => n.id === inp.dataset.id);
+          if (!note) return;
+          const val = inp.value.trim();
+          if (inp.dataset.role === "intro" && val) note.intro = val;
+          if (inp.dataset.role === "name" && val) note.name = val;
+        });
+        saveState();
+        renderNotesGrid();
+        if (currentNoteId) renderDetail();
+        closeAdmin();
+        showToast("تم الحفظ");
+      });
+
+      resetAdminBtn.addEventListener("click", () => {
+        state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+        saveState();
+        renderNotesGrid();
+        if (currentNoteId) renderDetail();
+        closeAdmin();
+        showToast("تمت استعادة الإعدادات الافتراضية");
+      });
+
+      if (window.location.hash === "#admin") {
+        setTimeout(openAdmin, 150);
+      }
+
+      renderNotesGrid();
+    })();
+  </script>
+</body>
+</html>
